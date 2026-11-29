@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Payment Status | IntentCart</title>
+    <link rel="stylesheet" href="/css/checkout.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a href="/index.html" class="brand">intentcart.</a>
+      <a href="/products.html">Continue shopping</a>
+    </header>
+
+    <main class="checkout-container">
+      <section class="panel" style="text-align: center; margin-top: 60px">
+        <div id="statusIcon" style="font-size: 45px">…</div>
+
+        <h1 id="statusTitle">Verifying payment...</h1>
+
+        <p id="statusMessage">Please wait while we confirm your transaction.</p>
+
+        <p>
+          <strong>Reference:</strong>
+          <span id="orderReference">Checking...</span>
+        </p>
+
+        <p id="orderDetails"></p>
+
+        <a id="primaryAction" href="/products.html"> Continue shopping </a>
+      </section>
+    </main>
+
+    <script src="/js/payment-status.js"></script>
+  </body>
+</html>

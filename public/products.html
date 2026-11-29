@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Shop with purpose at IntentCart. Find products that fit your life."
+    />
+    <title>Shop | IntentCart</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/experience.css" />
+    <link rel="stylesheet" href="/css/product.css" />
+  </head>
+  <body class="ic-shop-page">
+    <a class="skip-link" href="#mainContent">Skip to products</a>
+    <nav class="navbar intent-navbar ic-shop-nav">
+      <div class="container">
+        <a class="navbar-brand intent-logo" href="/">Intent<span>Cart</span></a>
+        <form class="nav-search" id="navSearchForm" role="search">
+          <input
+            type="search"
+            id="navSearch"
+            placeholder="Search products, brands..."
+            aria-label="Search products"
+          />
+          <button type="submit" aria-label="Submit search">⌕</button>
+        </form>
+        <div class="nav-actions">
+          <a href="/products.html" aria-current="page">Shop</a>
+          <a href="/dashboard.html#mission">My mission</a>
+          <a href="/cart.html" class="cart-link"
+            >Cart <span id="cartCount">0</span></a
+          >
+        </div>
+      </div>
+    </nav>
+
+    <main id="mainContent">
+      <section class="ic-shop-hero">
+        <div class="container ic-shop-hero-inner">
+          <div class="ic-shop-hero-copy">
+            <span class="ic-kicker"
+              ><span class="ic-kicker-dot"></span> SHOP WITH PURPOSE</span
+            >
+            <h1>Good finds.<br /><em>Better fit.</em></h1>
+            <p>
+              Make your next purchase with a little more intention. Explore
+              products chosen for everyday life.
+            </p>
+            <a href="#catalog" class="ic-primary-button"
+              >Explore the collection <span aria-hidden="true">↘</span></a
+            >
+          </div>
+          <div class="ic-shop-hero-art" aria-hidden="true">
+            <div class="ic-art-orbit"></div>
+            <div class="ic-art-card ic-art-card-one">
+              <span>01</span><b>Need it.</b
+              ><small>Start with your purpose.</small>
+            </div>
+            <div class="ic-art-card ic-art-card-two">
+              <span>02</span><b>Find it.</b><small>Choose what fits.</small>
+            </div>
+            <div class="ic-art-stamp">SHOP<br />SMART</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="container ic-catalog-section" id="catalog">
+        <div class="ic-catalog-heading">
+          <div>
+            <span class="ic-section-label">THE COLLECTION</span>
+            <h2>Find your next <em>favourite.</em></h2>
+            <p>Thoughtful picks for the things you do every day.</p>
+          </div>
+          <button id="clearFilters" class="ic-clear-button" type="button">
+            Reset filters <span aria-hidden="true">↺</span>
+          </button>
+        </div>
+
+        <div class="ic-filter-panel">
+          <div class="ic-filter-field ic-filter-search">
+            <label for="searchInput">Search</label>
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="Product or brand..."
+            />
+          </div>
+          <div class="ic-filter-field">
+            <label for="categoryFilter">Category</label>
+            <select id="categoryFilter">
+              <option value="">All categories</option>
+              <option value="Shoes">Shoes</option>
+              <option value="Clothing">Clothing</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Accessories">Accessories</option>
+            </select>
+          </div>
+          <div class="ic-filter-field">
+            <label for="minPrice">Min price (₦)</label>
+            <input
+              type="number"
+              id="minPrice"
+              min="0"
+              inputmode="numeric"
+              placeholder="0"
+            />
+          </div>
+          <div class="ic-filter-field">
+            <label for="maxPrice">Max price (₦)</label>
+            <input
+              type="number"
+              id="maxPrice"
+              min="0"
+              inputmode="numeric"
+              placeholder="No limit"
+            />
+          </div>
+          <div class="ic-filter-field">
+            <label for="sortFilter">Sort by</label>
+            <select id="sortFilter">
+              <option value="">Recommended</option>
+              <option value="price_asc">Price: low to high</option>
+              <option value="price_desc">Price: high to low</option>
+              <option value="name">Name</option>
+              <option value="newest">Newest</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ic-results-row">
+          <p id="productCount" aria-live="polite">Finding products...</p>
+          <span>CURATED FOR YOUR EVERYDAY</span>
+        </div>
+        <div
+          id="productMessage"
+          class="ic-empty-state d-none"
+          role="status"
+        ></div>
+        <div id="productList" class="ic-product-grid"></div>
+      </section>
+
+      <section class="ic-mission-strip">
+        <div class="container ic-mission-strip-inner">
+          <div>
+            <span class="ic-section-label">SHOPPING, WITH A PLAN</span>
+            <h2>Have something specific<br />in mind?</h2>
+          </div>
+          <p>
+            Set a shopping mission around what you need, what matters, and what
+            you want to spend.
+          </p>
+          <a href="/dashboard.html#mission" class="ic-secondary-button"
+            >Build a mission <span aria-hidden="true">↗</span></a
+          >
+        </div>
+      </section>
+    </main>
+
+    <footer class="ic-shop-footer">
+      <div class="container">
+        <a class="navbar-brand intent-logo" href="/">Intent<span>Cart</span></a>
+        <p>Buy less randomly. Choose more intentionally.</p>
+        <span>© IntentCart</span>
+      </div>
+    </footer>
+
+    <div
+      class="toast-container position-fixed bottom-0 end-0 p-3"
+      id="toastContainer"
+    ></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/products.js"></script>
+  </body>
+</html>

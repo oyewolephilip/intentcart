@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checkout | IntentCart</title>
+    <link rel="stylesheet" href="/css/checkout.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a href="/index.html" class="brand">intentcart.</a>
+      <a href="/cart.html">← Back to cart</a>
+    </header>
+
+    <main class="checkout-container">
+      <section class="heading">
+        <span>ALMOST YOURS</span>
+        <h1>Checkout</h1>
+        <p>Complete your delivery details to continue.</p>
+      </section>
+
+      <div class="checkout-grid">
+        <form id="checkoutForm">
+          <section class="panel">
+            <h2>Delivery details</h2>
+
+            <label>
+              Full name
+              <input id="customerName" required />
+            </label>
+
+            <label>
+              Email address
+              <input id="customerEmail" type="email" required />
+            </label>
+
+            <label>
+              Phone number
+              <input id="customerPhone" type="tel" required />
+            </label>
+
+            <label>
+              Delivery address
+              <textarea id="deliveryAddress" required></textarea>
+            </label>
+
+            <label>
+              State
+              <input id="deliveryState" required />
+            </label>
+
+            <label>
+              Delivery note (optional)
+              <input id="deliveryNote" />
+            </label>
+          </section>
+
+          <section class="panel">
+            <h2>Payment</h2>
+            <p>You'll be redirected to Paystack's secure test checkout.</p>
+            <p class="notice">
+              This is test mode. Do not use real card details.
+            </p>
+          </section>
+
+          <p id="checkoutError" class="error" role="alert"></p>
+
+          <button id="payButton" type="submit">Continue to payment →</button>
+        </form>
+      </div>
+    </main>
+
+    <script src="/js/checkout.js"></script>
+  </body>
+</html>
