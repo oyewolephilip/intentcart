@@ -5,30 +5,40 @@ const MySQLStore = require("express-mysql-session")(session);
 const mysql = require("mysql2");
 const cors = require("cors");
 
+const app = express();
+
+const allowedOrigins = [
+  "https://intentcart.pages.dev",
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+];
+
+app.set("trust proxy", 1);
+
 app.use(
   cors({
-    origin: "https://intentcart.pages.dev",
+    origin(origin, callback) {
+      // Allow requests without an Origin header, such as server-to-server requests.
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Origin not allowed by CORS"));
+    },
     credentials: true,
   }),
 );
 
-app.get("/health", (req, res) => {
-  res.json({ status: "ok" });
-});
-
-const productRoutes = require("./routes/productRoutes");
-const orderRoutes = require("./routes/orderRoutes");
-const paymentRoutes = require("./routes/paymentRoutes");
-const authRoutes = require("./routes/authRoutes");
-
-const app = express();
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 if (!process.env.SESSION_SECRET) {
-  throw new Error("SESSION_SECRET is missing from .env");
+  throw new Error("SESSION_SECRET is missing");
 }
 
 const sessionPool = mysql.createPool({
   host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
@@ -46,13 +56,6 @@ const sessionStore = new MySQLStore(
   sessionPool,
 );
 
-if (process.env.NODE_ENV === "production") {
-  app.set("trust proxy", 1);
-}
-
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
 app.use(
   session({
     name: process.env.SESSION_COOKIE_NAME || "intentcart.sid",
@@ -69,7 +72,12 @@ app.use(
   }),
 );
 
-app.use(express.static(path.join(__dirname, "../public")));
+app.get("/health", (req, res) => {
+  res.json({
+    success: true,
+    message: "IntentCart API is running",
+  });
+});
 
 app.get("/api/health", (req, res) => {
   res.json({
@@ -77,6 +85,13 @@ app.get("/api/health", (req, res) => {
     message: "IntentCart API is running",
   });
 });
+
+app.use(express.static(path.join(__dirname, "../public")));
+
+const productRoutes = require("./routes/productRoutes");
+const orderRoutes = require("./routes/orderRoutes");
+const paymentRoutes = require("./routes/paymentRoutes");
+const authRoutes = require("./routes/authRoutes");
 
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
