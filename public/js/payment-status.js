@@ -31,6 +31,9 @@ async function verifyPayment() {
   try {
     const response = await fetch(
       `/api/payments/verify/${encodeURIComponent(reference)}`,
+      {
+        credentials: "same-origin",
+      },
     );
 
     const data = await response.json();
@@ -52,6 +55,13 @@ async function verifyPayment() {
     action.textContent = "View dashboard →";
 
     orderDetails.textContent = "Your order reference is " + reference;
+
+    message.textContent =
+      "Payment verified successfully. Redirecting to your dashboard...";
+
+    setTimeout(() => {
+      window.location.replace("/dashboard.html");
+    }, 2500);
   } catch (error) {
     title.textContent = "Payment not confirmed yet";
     message.textContent = error.message;

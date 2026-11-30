@@ -14,7 +14,17 @@ export async function onRequest({ request, env }) {
     apiOrigin,
   );
 
-  const proxyRequest = new Request(upstreamUrl.toString(), request);
+  const headers = new Headers(request.headers);
+
+  // Remove the frontend host header before forwarding.
+  headers.delete("host");
+
+  const proxyRequest = new Request(upstreamUrl.toString(), {
+    method: request.method,
+    headers,
+    body: ["GET", "HEAD"].includes(request.method) ? undefined : request.body,
+    redirect: "manual",
+  });
 
   return fetch(proxyRequest);
 }

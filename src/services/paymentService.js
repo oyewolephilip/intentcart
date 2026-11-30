@@ -3,9 +3,16 @@ const axios = require("axios");
 const PAYSTACK_URL = "https://api.paystack.co";
 
 async function initializePayment({ email, amount, reference }) {
+  console.log(
+    "Paystack secret key configured:",
+    Boolean(process.env.PAYSTACK_SECRET_KEY),
+  );
+
   if (!process.env.PAYSTACK_SECRET_KEY) {
     throw new Error("Paystack secret key is missing.");
   }
+
+  console.log("Paystack callback URL:", process.env.PAYSTACK_CALLBACK_URL);
 
   const response = await axios.post(
     `${PAYSTACK_URL}/transaction/initialize`,

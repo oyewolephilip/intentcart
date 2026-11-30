@@ -2,8 +2,9 @@ const express = require("express");
 const router = express.Router();
 
 const { createOrder, getOrder } = require("../controllers/orderController");
+const { requireAuth } = require("../middleware/authMiddleware");
 
-router.post("/", createOrder);
-router.get("/:reference", getOrder);
+router.post("/", requireAuth, createOrder);
+router.get("/:reference", requireAuth, getOrder);
 
 module.exports = router;

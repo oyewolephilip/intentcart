@@ -9,7 +9,13 @@ document.addEventListener("DOMContentLoaded", () => {
       body: JSON.stringify(body),
     });
 
-    const data = await response.json();
+    let data;
+
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error("The server returned an invalid response.");
+    }
 
     if (!response.ok) {
       throw new Error(data.message || "Something went wrong.");
@@ -20,70 +26,132 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function message(id, text, success = false) {
     const element = $(id);
-    if (!element) return;
+    if (!element) {
+      console.error(text);
+      return;
+    }
 
     element.textContent = text;
     element.classList.toggle("success", success);
   }
 
-  function busy(id, busy, normalText, busyText) {
+  function busy(id, isBusy, normalText, busyText) {
     const button = $(id);
     if (!button) return;
 
-    button.disabled = busy;
-    button.textContent = busy ? busyText : normalText;
+    button.disabled = isBusy;
+    button.textContent = isBusy ? busyText : normalText;
   }
 
-  // Google Sign-In
+  // Load Google Identity Services only when the Google button exists.
+  function loadGoogleScript() {
+    return new Promise((resolve, reject) => {
+      if (window.google?.accounts?.id) {
+        resolve();
+        return;
+      }
+
+      const existingScript = document.querySelector(
+        'script[src="https://accounts.google.com/gsi/client"]',
+      );
+
+      if (existingScript) {
+        existingScript.addEventListener("load", resolve, { once: true });
+        existingScript.addEventListener(
+          "error",
+          () => reject(new Error("Google Sign-In could not load.")),
+          { once: true },
+        );
+
+        if (window.google?.accounts?.id) resolve();
+        return;
+      }
+
+      const script = document.createElement("script");
+      script.src = "https://accounts.google.com/gsi/client";
+      script.async = true;
+      script.defer = true;
+
+      script.onload = resolve;
+      script.onerror = () =>
+        reject(
+          new Error("Google Sign-In could not load. Check your connection."),
+        );
+
+      document.head.appendChild(script);
+    });
+  }
+
+  // Google Sign-In.
   async function setupGoogle() {
     const container = $("googleButton");
     if (!container) return;
 
-    const response = await fetch("/api/auth/config");
-    const config = await response.json();
+    try {
+      const configResponse = await fetch("/api/auth/config", {
+        credentials: "same-origin",
+        cache: "no-store",
+      });
 
-    if (!config.googleClientId) {
-      message("authMessage", "Google Sign-In is not configured.");
-      return;
-    }
-
-    function render() {
-      if (!window.google?.accounts?.id) {
-        setTimeout(render, 200);
-        return;
+      if (!configResponse.ok) {
+        throw new Error("Unable to load Google Sign-In configuration.");
       }
 
-      google.accounts.id.initialize({
+      const config = await configResponse.json();
+
+      if (!config.googleClientId) {
+        throw new Error("Google Sign-In is not configured on the server.");
+      }
+
+      await loadGoogleScript();
+
+      window.google.accounts.id.initialize({
         client_id: config.googleClientId,
-        callback: async (credentialResponse) => {
+        callback: async (googleResponse) => {
+          if (!googleResponse.credential) {
+            message(
+              "authMessage",
+              "Google did not return an authentication token.",
+            );
+            return;
+          }
+
+          container.style.pointerEvents = "none";
+          container.style.opacity = "0.5";
+          message("authMessage", "Signing in with Google...");
+
           try {
             await api("/api/auth/google", {
-              credential: credentialResponse.credential,
+              credential: googleResponse.credential,
             });
 
-            window.location.href = "/dashboard.html";
+            window.location.replace("/dashboard.html");
           } catch (error) {
             message("authMessage", error.message);
+            container.style.pointerEvents = "";
+            container.style.opacity = "";
           }
         },
+        auto_select: false,
+        cancel_on_tap_outside: true,
       });
 
-      google.accounts.id.renderButton(container, {
+      window.google.accounts.id.renderButton(container, {
+        type: "standard",
         theme: "outline",
         size: "large",
-        shape: "rectangular",
         text: "continue_with",
-        width: 350,
+        shape: "rect",
+        logo_alignment: "left",
+        width: Math.min(container.clientWidth || 320, 400),
       });
+    } catch (error) {
+      console.error("Google Sign-In initialization error:", error);
+      message("authMessage", error.message);
     }
-
-    render();
   }
 
-  setupGoogle().catch((error) => {
-    console.error("Google setup error:", error);
-    message("authMessage", "Unable to load Google Sign-In.");
-  });
+  setupGoogle();
 
   // Registration: request OTP.
   $("registerForm")?.addEventListener("submit", async (event) => {
@@ -120,7 +188,6 @@ document.addEventListener("DOMContentLoaded", () => {
       event.preventDefault();
 
       busy("submitButton", true, "Verify and create account", "Verifying...");
-
       message("authMessage", "");
 
       try {
@@ -167,7 +234,6 @@ document.addEventListener("DOMContentLoaded", () => {
     event.preventDefault();
 
     busy("submitButton", true, "Send verification code", "Sending code...");
-
     message("authMessage", "");
 
     try {
@@ -177,6 +243,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       $("otpLoginRequestForm").hidden = true;
       $("otpLoginVerifyForm").hidden = false;
+
       message(
         "verifyMessage",
         "If your account is eligible, a code has been sent. Check your inbox.",
@@ -213,7 +280,6 @@ document.addEventListener("DOMContentLoaded", () => {
     event.preventDefault();
 
     busy("submitButton", true, "Send verification code", "Sending code...");
-
     message("authMessage", "");
 
     try {
@@ -240,7 +306,6 @@ document.addEventListener("DOMContentLoaded", () => {
     event.preventDefault();
 
     busy("passwordButton", true, "Save new password", "Saving password...");
-
     message("passwordMessage", "");
 
     try {

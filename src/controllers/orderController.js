@@ -130,27 +130,31 @@ async function createOrder(req, res) {
 
     await connection.beginTransaction();
 
+    const userId = req.session.user.id;
+
     const [orderResult] = await connection.execute(
       `INSERT INTO orders (
-                reference,
-                customer_name,
-                customer_email,
-                customer_phone,
-                delivery_address,
-                delivery_state,
-                delivery_note,
-                subtotal,
-                delivery_fee,
-                total
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    user_id,
+    reference,
+    customer_name,
+    customer_email,
+    customer_phone,
+    delivery_address,
+    delivery_state,
+    delivery_note,
+    subtotal,
+    delivery_fee,
+    total
+  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
+        userId,
         reference,
-        customerName.trim(),
-        customerEmail.trim().toLowerCase(),
-        customerPhone.trim(),
-        deliveryAddress.trim(),
-        deliveryState.trim(),
-        deliveryNote?.trim() || null,
+        customerName,
+        customerEmail,
+        customerPhone,
+        deliveryAddress,
+        deliveryState,
+        deliveryNote || null,
         subtotal,
         DELIVERY_FEE,
         total,
@@ -255,8 +259,8 @@ async function getOrder(req, res) {
                 payment_status,
                 created_at
              FROM orders
-             WHERE reference = ?`,
-      [reference],
+             WHERE reference = ? AND user_id = ?`,
+      [reference, req.session.user.id],
     );
 
     if (!orders.length) {
