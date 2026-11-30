@@ -1,26 +1,61 @@
 const crypto = require("crypto");
-const nodemailer = require("nodemailer");
 const db = require("../config/db");
 
-const transporter = nodemailer.createTransport({
-  host: process.env.BREVO_SMTP_HOST,
-  port: 587,
-  secure: false,
-  requireTLS: true,
-  auth: {
-    user: process.env.BREVO_SMTP_USER,
-    pass: process.env.BREVO_SMTP_KEY,
-  },
-  connectionTimeout: 30000,
-  greetingTimeout: 30000,
-  socketTimeout: 60000,
-});
-
-function hashOtp(otp) {
+const hashOtp = (email, purpose, otp) => {
   return crypto
     .createHmac("sha256", process.env.OTP_SECRET)
-    .update(otp)
+    .update(`${email}:${purpose}:${otp}`)
     .digest("hex");
+};
+
+async function sendOtpEmail(email, otp, purpose) {
+  const apiKey = process.env.BREVO_API_KEY;
+  const senderEmail = process.env.BREVO_FROM_EMAIL;
+  const senderName = process.env.BREVO_FROM_NAME || "IntentCart";
+
+  if (!apiKey || !senderEmail) {
+    throw new Error("Brevo API email settings are missing.");
+  }
+
+  const purposeText =
+    purpose === "register"
+      ? "complete your registration"
+      : purpose === "login"
+        ? "sign in to your account"
+        : "verify your identity";
+
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "api-key": apiKey,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      sender: {
+        name: senderName,
+        email: senderEmail,
+      },
+      to: [{ email }],
+      subject: "Your IntentCart verification code",
+      htmlContent: `
+          <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:24px">
+            <h2>IntentCart verification</h2>
+            <p>Use this code to ${purposeText}:</p>
+            <h1 style="letter-spacing:8px">${otp}</h1>
+            <p>This code expires in 5 minutes.</p>
+            <p>If you did not request this code, you can ignore this email.</p>
+          </div>
+        `,
+      textContent: `Your IntentCart verification code is ${otp}. It expires in 5 minutes.`,
+    }),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error("Brevo API error:", response.status, errorText);
+    throw new Error("Brevo could not send the verification email.");
+  }
 }
 
 async function issueOtp(email, purpose, payload = null) {
@@ -28,147 +63,107 @@ async function issueOtp(email, purpose, payload = null) {
     throw new Error("OTP_SECRET is missing.");
   }
 
-  const [recent] = await db.execute(
+  const [recentRequests] = await db.execute(
     `SELECT COUNT(*) AS total
-         FROM email_otps
-         WHERE email = ?
-           AND purpose = ?
-           AND created_at >= NOW() - INTERVAL 15 MINUTE`,
+     FROM email_otps
+     WHERE email = ?
+       AND purpose = ?
+       AND created_at > DATE_SUB(NOW(), INTERVAL 15 MINUTE)`,
     [email, purpose],
   );
 
-  if (recent[0].total >= 3) {
-    throw new Error(
-      "Too many verification requests. Please try again in 15 minutes.",
-    );
+  if (recentRequests[0].total >= 3) {
+    throw new Error("Too many OTP requests. Please try again later.");
   }
 
   const otp = crypto.randomInt(100000, 1000000).toString();
-  const otpHash = hashOtp(otp);
+  const otpHash = hashOtp(email, purpose, otp);
 
   await db.execute(
     `UPDATE email_otps
-         SET consumed_at = NOW()
-         WHERE email = ?
-           AND purpose = ?
-           AND consumed_at IS NULL`,
+     SET consumed_at = NOW()
+     WHERE email = ?
+       AND purpose = ?
+       AND consumed_at IS NULL`,
     [email, purpose],
   );
 
   const [result] = await db.execute(
     `INSERT INTO email_otps
-         (email, purpose, otp_hash, payload, expires_at)
-         VALUES (?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 5 MINUTE))`,
+      (email, purpose, otp_hash, payload, expires_at, attempts, created_at)
+     VALUES (?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 5 MINUTE), 0, NOW())`,
     [email, purpose, otpHash, payload ? JSON.stringify(payload) : null],
   );
 
   try {
-    await transporter.sendMail({
-      from: {
-        name: process.env.BREVO_FROM_NAME || "IntentCart",
-        address: process.env.BREVO_FROM_EMAIL,
-      },
-      to: email,
-      subject: "Your IntentCart verification code",
-      text: `Your IntentCart verification code is ${otp}. It expires in 5 minutes. If you did not request this code, you can ignore this email.`,
-      html: `
-                <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:30px;color:#17210f">
-                    <h2 style="color:#315114">IntentCart</h2>
-                    <h3>Your verification code</h3>
-                    <p>Use this code to continue:</p>
-                    <div style="font-size:32px;font-weight:bold;letter-spacing:8px;padding:18px;background:#e8ede2;text-align:center;border-radius:8px">
-                        ${otp}
-                    </div>
-                    <p>This code expires in <strong>5 minutes</strong>.</p>
-                    <p style="color:#777b6c;font-size:12px">
-                        If you did not request this code, you can ignore this email.
-                    </p>
-                </div>
-            `,
-    });
-
-    return { success: true };
+    await sendOtpEmail(email, otp, purpose);
   } catch (error) {
     await db.execute("DELETE FROM email_otps WHERE id = ?", [result.insertId]);
-
-    console.error("OTP email delivery error:", error.message);
-    throw new Error(
-      "We could not send your verification email. Please check the email service settings.",
-    );
+    throw error;
   }
 }
 
 async function verifyOtp(email, purpose, submittedOtp) {
+  if (!process.env.OTP_SECRET) {
+    throw new Error("OTP_SECRET is missing.");
+  }
+
   const [rows] = await db.execute(
     `SELECT *
-         FROM email_otps
-         WHERE email = ?
-           AND purpose = ?
-           AND consumed_at IS NULL
-         ORDER BY id DESC
-         LIMIT 1`,
+     FROM email_otps
+     WHERE email = ?
+       AND purpose = ?
+       AND consumed_at IS NULL
+     ORDER BY created_at DESC
+     LIMIT 1`,
     [email, purpose],
   );
 
   if (!rows.length) {
-    throw new Error(
-      "No active verification code was found. Request a new one.",
-    );
+    throw new Error("Invalid or expired verification code.");
   }
 
   const record = rows[0];
 
-  if (new Date(record.expires_at).getTime() <= Date.now()) {
-    await db.execute("UPDATE email_otps SET consumed_at = NOW() WHERE id = ?", [
-      record.id,
-    ]);
-
-    throw new Error("Your verification code has expired. Request another one.");
+  if (new Date(record.expires_at) < new Date()) {
+    throw new Error("Verification code has expired.");
   }
 
   if (record.attempts >= 5) {
-    await db.execute("UPDATE email_otps SET consumed_at = NOW() WHERE id = ?", [
-      record.id,
-    ]);
-
     throw new Error("Too many incorrect attempts. Request a new code.");
   }
 
-  const expected = Buffer.from(record.otp_hash, "hex");
-  const actual = Buffer.from(hashOtp(submittedOtp), "hex");
+  const expectedHash = hashOtp(email, purpose, submittedOtp);
+
+  const expectedBuffer = Buffer.from(record.otp_hash, "hex");
+  const submittedBuffer = Buffer.from(expectedHash, "hex");
 
   if (
-    expected.length !== actual.length ||
-    !crypto.timingSafeEqual(expected, actual)
+    expectedBuffer.length !== submittedBuffer.length ||
+    !crypto.timingSafeEqual(expectedBuffer, submittedBuffer)
   ) {
     await db.execute(
       "UPDATE email_otps SET attempts = attempts + 1 WHERE id = ?",
       [record.id],
     );
 
-    throw new Error("The verification code is incorrect.");
+    throw new Error("Incorrect verification code.");
   }
 
-  const [updated] = await db.execute(
-    `UPDATE email_otps
-         SET consumed_at = NOW()
-         WHERE id = ?
-           AND consumed_at IS NULL
-           AND attempts < 5`,
-    [record.id],
-  );
+  await db.execute("UPDATE email_otps SET consumed_at = NOW() WHERE id = ?", [
+    record.id,
+  ]);
 
-  if (updated.affectedRows !== 1) {
-    throw new Error("This verification code has already been used.");
+  let payload = null;
+
+  if (record.payload) {
+    payload =
+      typeof record.payload === "string"
+        ? JSON.parse(record.payload)
+        : record.payload;
   }
 
-  let payload = record.payload;
-
-  if (typeof payload === "string") {
-    payload = JSON.parse(payload);
-  }
-
-  return { payload };
+  return { success: true, payload };
 }
 
 module.exports = {
