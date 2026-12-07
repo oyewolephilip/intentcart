@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign In With OTP | IntentCart</title>
+    <link rel="stylesheet" href="/css/auth.css" />
+    <script src="/vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <script src="/js/auth.js" defer></script>
+  <script src="/js/accessibility.js" defer></script><script src="/js/auth-guard.js" defer></script>    <link rel="stylesheet" href="/vendor/sweetalert2/sweetalert2.min.css" />
+  </head>
+  <body>
+    <main class="auth-panel">
+      <section class="auth-card">
+        <a
+          href="/products.html"
+          class="mobile-logo"
+          style="display: inline-block"
+          >Intent<span>Cart.</span></a
+        >
+        <p class="eyebrow">PASSWORDLESS SIGN-IN</p>
+        <h2>Sign in with a code</h2>
+        <p class="auth-subtitle">
+          We'll email you a one-time verification code.
+        </p>
+
+        <form id="otpLoginRequestForm">
+          <label for="email">Email address</label>
+          <input id="email" type="email" required autocomplete="email" />
+          <p id="authMessage" class="auth-message" role="alert"></p>
+          <button id="submitButton" class="primary-button" type="submit">
+            Send verification code
+          </button>
+        </form>
+
+        <form id="otpLoginVerifyForm" hidden>
+          <label for="otp">Six-digit verification code</label>
+          <input
+            id="otp"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]{6}"
+            maxlength="6"
+            required
+            autocomplete="one-time-code"
+          />
+          <p id="verifyMessage" class="auth-message" role="alert"></p>
+          <button id="verifyButton" class="primary-button" type="submit">
+            Verify and sign in
+          </button>
+        </form>
+
+        <p class="auth-switch">
+          <a href="/login.html">Back to password sign-in</a>
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

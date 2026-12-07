@@ -35,6 +35,24 @@ document.addEventListener("DOMContentLoaded", () => {
     element.classList.toggle("success", success);
   }
 
+  function showAlert(title, text, icon = "info") {
+    if (!window.Swal) {
+      console.error("SweetAlert2 is not loaded:", text);
+      return;
+    }
+
+    return Swal.fire({
+      title,
+      text,
+      icon,
+      confirmButtonText: "Okay",
+      confirmButtonColor: "#35551b",
+      customClass: {
+        popup: "intentcart-alert",
+      },
+    });
+  }
+
   function busy(id, isBusy, normalText, busyText) {
     const button = $(id);
     if (!button) return;
@@ -225,6 +243,9 @@ document.addEventListener("DOMContentLoaded", () => {
       window.location.href = "/dashboard.html";
     } catch (error) {
       message("authMessage", error.message);
+
+      showAlert("Login unsuccessful", error.message, "error");
+
       busy("submitButton", false, "Sign in", "Signing in...");
     }
   });

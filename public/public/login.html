@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta
+      name="description"
+      content="Sign in to IntentCart and continue your personalized shopping journey."
+    />
+
+    <title>Sign In | IntentCart</title>
+
+    <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css" />
+
+    <link rel="stylesheet" href="/vendor/sweetalert2/sweetalert2.min.css" />
+
+    <link rel="stylesheet" href="/css/auth.css" />
+
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+    <script src="/vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+
+    <script src="/js/auth.js" defer></script>
+    <script src="/js/accessibility.js" defer></script>
+    <script src="/js/auth-guard.js" defer></script>
+  </head>
+
+  <body class="ic-login-page">
+    <main class="ic-login-layout">
+      <section class="ic-login-form-side">
+        <div class="ic-login-form-wrap">
+          <a href="/products.html" class="ic-login-logo">
+            Intent<span>Cart.</span>
+          </a>
+
+          <div class="ic-login-heading">
+            <p class="eyebrow">WELCOME BACK</p>
+            <h1>Good to see<br />you <em>again.</em></h1>
+            <p class="auth-subtitle">
+              Sign in and pick up where your shopping journey left off.
+            </p>
+          </div>
+
+          <div id="googleButton" class="google-button"></div>
+          <div class="separator"><span>OR CONTINUE WITH EMAIL</span></div>
+
+          <form id="loginForm">
+            <label for="email">Email address</label>
+            <input
+              id="email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="you@example.com"
+            />
+
+            <div class="password-label-row">
+              <label for="password">Password</label>
+              <a href="/set-password.html" class="forgot-password-link">
+                Forgot password?
+              </a>
+            </div>
+
+            <input
+              id="password"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="Enter your password"
+            />
+
+            <p id="authMessage" class="auth-message" role="alert"></p>
+
+            <button id="submitButton" class="primary-button" type="submit">
+              Sign in <span aria-hidden="true">→</span>
+            </button>
+          </form>
+
+          <div class="ic-login-alternatives">
+            <a class="ic-login-alt-button" href="/otp-login.html">
+              <span class="ic-login-alt-icon" aria-hidden="true">✉</span>
+              <span>
+                <strong>Sign in with email code</strong>
+                <small>We'll send a one-time code to your inbox</small>
+              </span>
+              <span class="ic-login-alt-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <p class="ic-login-register">
+            New to IntentCart?
+            <a href="/register.html">Create an account</a>
+          </p>
+
+          <p class="ic-login-legal">
+            By continuing, you agree to shop with intention.
+          </p>
+        </div>
+      </section>
+
+      <aside class="ic-login-visual">
+        <div class="ic-login-visual-overlay"></div>
+
+        <a href="/products.html" class="ic-login-visual-logo">
+          Intent<span>Cart.</span>
+        </a>
+
+        <div class="ic-login-visual-copy">
+          <span class="ic-login-visual-tag">
+            <span></span> YOUR STYLE. YOUR INTENT.
+          </span>
+          <h2>Less random.<br /><em>More you.</em></h2>
+          <p>
+            Discover finds that fit your taste, your needs and your everyday.
+            Your next favourite is waiting.
+          </p>
+        </div>
+
+        <div class="ic-login-visual-bottom">
+          <span>SHOP SMART. FEEL GOOD.</span>
+          <span>01 â€” INTENTCART</span>
+        </div>
+      </aside>
+    </main>
+  </body>
+</html>

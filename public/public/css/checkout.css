@@ -1,0 +1,137 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f6f7f3;
+  color: #17210f;
+  font-family: Arial, sans-serif;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 7%;
+  background: #fffefa;
+  border-bottom: 1px solid #e5e9e2;
+}
+
+.topbar a {
+  color: #35551b;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.brand {
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.checkout-container {
+  max-width: 850px;
+  margin: 55px auto;
+  padding: 0 20px;
+}
+
+.heading {
+  margin-bottom: 30px;
+}
+
+.heading span {
+  color: #35551b;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+
+.heading h1 {
+  font-size: 42px;
+  margin: 10px 0;
+}
+
+.heading p {
+  color: #777b6c;
+}
+
+.panel {
+  background: #fffefa;
+  padding: 28px;
+  border: 1px solid #e5e9e2;
+  border-radius: 15px;
+  margin-bottom: 20px;
+}
+
+.panel h2 {
+  margin-top: 0;
+  font-size: 20px;
+}
+
+.panel label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  margin: 17px 0;
+}
+
+.panel input,
+.panel textarea {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 13px;
+  border: 1px solid #e1e6dc;
+  border-radius: 9px;
+  font: inherit;
+}
+
+.panel input:focus,
+.panel textarea:focus {
+  outline: 2px solid #35551b;
+  border-color: transparent;
+}
+
+.notice {
+  background: #fff4dc;
+  color: #75541a;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+#payButton {
+  width: 100%;
+  padding: 16px;
+  background: #35551b;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#payButton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.error {
+  color: #b42318;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .checkout-container {
+    margin: 30px auto;
+  }
+
+  .panel {
+    padding: 20px;
+  }
+
+  .heading h1 {
+    font-size: 34px;
+  }
+}

@@ -171,12 +171,40 @@ cartItemsContainer.addEventListener("click", (event) => {
   if (action === "remove") removeItem(productId);
 });
 
-document.getElementById("clearCart").addEventListener("click", () => {
-  if (!getCart().length) return;
-  if (!window.confirm("Are you sure you want to clear your cart?")) return;
+document.getElementById("clearCart").addEventListener("click", async () => {
+  if (!getCart().length) {
+    Swal.fire({
+      title: "Your cart is already empty",
+      text: "There are no products to clear.",
+      icon: "info",
+      confirmButtonColor: "#35551b",
+    });
+    return;
+  }
+
+  const result = await Swal.fire({
+    title: "Clear your cart?",
+    text: "All products will be removed from your cart.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Yes, clear cart",
+    cancelButtonText: "Keep shopping",
+    confirmButtonColor: "#dc3545",
+    cancelButtonColor: "#6c757d",
+    reverseButtons: true,
+  });
+
+  if (!result.isConfirmed) return;
+
   saveCart([]);
   renderCart();
-  showToast("Your cart has been cleared", "warning");
+
+  Swal.fire({
+    title: "Cart cleared!",
+    text: "Your cart is now empty.",
+    icon: "success",
+    confirmButtonColor: "#35551b",
+  });
 });
 
 document.getElementById("checkoutButton").addEventListener("click", () => {

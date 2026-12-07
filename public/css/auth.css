@@ -157,6 +157,10 @@ form input:focus {
   width: 100%;
   height: 50px;
   margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   background: var(--green);
   color: white;
   border: 0;
@@ -344,7 +348,8 @@ form input:focus {
 .ic-login-form-wrap .primary-button {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 8px;
   height: 51px;
   margin-top: 10px;
   padding: 0 18px;
@@ -586,4 +591,33 @@ form input:focus {
   .ic-login-alt-button {
     transition: none;
   }
+}
+
+.password-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 17px;
+  margin-bottom: 8px;
+}
+
+.password-label-row label {
+  margin: 0;
+}
+
+.forgot-password-link {
+  color: var(--login-green);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.forgot-password-link:hover {
+  text-decoration: underline;
+}
+
+.forgot-password-link:focus-visible {
+  outline: 2px solid var(--login-green);
+  outline-offset: 3px;
+  border-radius: 2px;
 }

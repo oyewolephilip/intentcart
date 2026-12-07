@@ -16,7 +16,9 @@
     <link rel="stylesheet" href="/css/style.css" />
     <link rel="stylesheet" href="/css/experience.css" />
     <link rel="stylesheet" href="/css/cart.css" />
-  <script src="/js/accessibility.js" defer></script><script src="/js/auth-guard.js" defer></script></head>
+    <script src="/js/accessibility.js" defer></script>
+    <script src="/js/auth-guard.js" defer></script>
+  </head>
 
   <body class="ic-cart-page">
     <a class="skip-link" href="#cartMain">Skip to your cart</a>
@@ -54,7 +56,7 @@
 
           <div class="ic-cart-hero-art" aria-hidden="true">
             <span class="ic-cart-art-circle">IC</span>
-            <span class="ic-cart-art-bag">âœ³</span>
+            <span class="ic-cart-art-bag">✳</span>
             <span class="ic-cart-art-caption"
               >GOOD CHOICES<br />START HERE</span
             >
@@ -71,12 +73,12 @@
           </div>
 
           <button id="clearCart" class="ic-clear-button" type="button">
-            Clear cart <span aria-hidden="true">â†º</span>
+            Clear cart <span aria-hidden="true">↺</span>
           </button>
         </div>
 
         <div id="emptyCart" class="ic-empty-cart d-none">
-          <div class="ic-empty-cart-icon" aria-hidden="true">ðŸ›ï¸</div>
+          <div class="ic-empty-cart-icon" aria-hidden="true">🛍️</div>
           <span class="ic-section-label">NOTHING HERE JUST YET</span>
           <h2>Your cart is <em>waiting.</em></h2>
           <p>
@@ -84,7 +86,7 @@
             something that fits your intent.
           </p>
           <a href="/products.html" class="ic-cart-primary-button">
-            Explore products <span aria-hidden="true">â†—</span>
+            Explore products <span aria-hidden="true">↗</span>
           </a>
         </div>
 
@@ -101,7 +103,7 @@
             <div id="cartItems"></div>
 
             <a href="/products.html" class="ic-cart-back-link">
-              <span aria-hidden="true">â†</span> Continue shopping
+              <span aria-hidden="true">←</span> Continue shopping
             </a>
           </section>
 
@@ -111,7 +113,7 @@
 
             <div class="ic-cart-summary-line">
               <span>Items subtotal</span>
-              <strong id="subtotal">â‚¦0</strong>
+              <strong id="subtotal">₦0</strong>
             </div>
 
             <div class="ic-cart-summary-line">
@@ -123,7 +125,7 @@
 
             <div class="ic-cart-summary-total">
               <span>Subtotal</span>
-              <strong id="total">â‚¦0</strong>
+              <strong id="total">₦0</strong>
             </div>
 
             <button
@@ -131,11 +133,11 @@
               class="ic-cart-primary-button"
               type="button"
             >
-              Proceed to checkout <span aria-hidden="true">â†’</span>
+              Proceed to checkout <span aria-hidden="true">→</span>
             </button>
 
             <div class="ic-cart-trust">
-              <span aria-hidden="true">âœ³</span>
+              <span aria-hidden="true">✳</span>
               <p>Your payment details are handled securely during checkout.</p>
             </div>
 
@@ -156,7 +158,7 @@
           Intent<span>Cart</span>
         </a>
         <p>Buy less randomly. Choose more intentionally.</p>
-        <span>Â© IntentCart</span>
+        <span>© IntentCart</span>
       </div>
     </footer>
 
@@ -165,7 +167,13 @@
       id="toastContainer"
     ></div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Bootstrap -->
+    <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+    <!-- SweetAlert2 -->
+    <script src="/vendor/sweetalert2/sweetalert2.all.min.js"></script>
+
+    <!-- Cart functionality -->
     <script src="/js/cart.js"></script>
   </body>
 </html>
